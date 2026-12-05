@@ -1,0 +1,68 @@
+:root {
+  --fondo: #14141c;
+  --panel: #1e1e2a;
+  --texto: #d8d8e0;
+  --tenue: #8a8aa0;
+  --acento: #30e0e0;
+  --borde: #33334a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 16px/1.55 system-ui, sans-serif;
+}
+header {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--borde);
+}
+header h1 { margin: 0; font-size: 20px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+a { color: var(--acento); text-decoration: none; }
+a:hover { text-decoration: underline; }
+nav a.actual { color: var(--texto); font-weight: 600; }
+
+main {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px;
+  padding: 24px;
+}
+.juego { flex: 0 1 770px; max-width: 100%; }
+.juego canvas {
+  display: block; max-width: 100%;
+  background: #000; border: 1px solid var(--borde);
+}
+.apuntes { flex: 1 1 380px; max-width: 720px; }
+.apuntes h2 { font-size: 17px; margin: 26px 0 6px; color: #fff; }
+.apuntes h2:first-child { margin-top: 0; }
+.apuntes p, .apuntes ul, .apuntes ol { margin: 8px 0; }
+.apuntes li { margin: 4px 0; }
+
+.info {
+  margin: 10px 0 0; padding: 8px 12px; min-height: 40px;
+  background: var(--panel); border: 1px solid var(--borde);
+  font: 14px/1.5 ui-monospace, monospace; white-space: pre-wrap;
+}
+.teclas { margin-top: 10px; font-size: 14px; color: var(--tenue); }
+kbd {
+  display: inline-block; padding: 0 6px;
+  border: 1px solid var(--borde); border-bottom-width: 2px; border-radius: 4px;
+  background: var(--panel); color: var(--texto);
+  font: 13px/1.5 ui-monospace, monospace;
+}
+code, pre { font: 14px/1.5 ui-monospace, monospace; }
+code { background: var(--panel); padding: 1px 5px; border-radius: 3px; }
+pre {
+  background: var(--panel); border: 1px solid var(--borde);
+  padding: 10px 14px; overflow-x: auto;
+}
+pre code { background: none; padding: 0; }
+figure { margin: 14px 0 0; }
+figcaption { font-size: 13px; color: var(--tenue); margin-top: 6px; }
+.siguiente { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--borde); }
+
+.indice { max-width: 760px; padding: 24px; }
+.indice ol { padding-left: 22px; }
+.indice li { margin: 14px 0; }
+.indice small { display: block; color: var(--tenue); font-size: 14px; }

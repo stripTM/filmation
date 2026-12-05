@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 5 · Salas y misión</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>5 · Salas, puertas y misión</h1>
+  <nav>
+    <a href="index.html">Índice</a>
+    <a href="leccion1.html">1 Proyección</a>
+    <a href="leccion2.html">2 Sprites</a>
+    <a href="leccion3.html">3 Orden</a>
+    <a href="leccion4.html">4 Física</a>
+    <a class="actual" href="leccion5.html">5 Salas y misión</a>
+  </nav>
+</header>
+<main>
+  <section class="juego">
+    <canvas id="pantalla"></canvas>
+    <div class="info" id="info"></div>
+    <p class="teclas"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> andar · <kbd>Espacio</kbd> saltar · <kbd>R</kbd> empezar de cero</p>
+    <p class="teclas">Las puertas están en la celda central de cada pared: en las del fondo hay un hueco con dintel, en las de delante dos postes. La partida se guarda sola al cambiar de sala.</p>
+  </section>
+
+  <section class="apuntes">
+    <h2>La idea</h2>
+    <p>Ya tienes un motor. Un juego es ese motor más dos cosas que conviene mantener
+    <strong>separadas</strong>: el <em>mundo</em> (qué hay y dónde) y la <em>misión</em> (qué ha hecho
+    el jugador y qué le falta).</p>
+
+    <h2>El mundo son datos</h2>
+    <p>En <code>motor/mundo.js</code>, <code>SALAS</code> describe el mapa entero sin una línea de
+    lógica: tamaño, color, a qué sala lleva cada puerta y una lista de
+    <code>[tipo, celdaX, celdaY, z]</code>. <code>TIPOS</code> es el catálogo: qué mide cada cosa, su
+    sprite y sus propiedades (<code>mortal</code>, <code>recogible</code>, <code>empujable</code>,
+    <code>meta</code>…). Añadir una sala es añadir una entrada; añadir un tipo de objeto, otra.</p>
+
+    <h2>Las salas se reconstruyen</h2>
+    <p>Al entrar, <code>construirSala()</code> fabrica una sala nueva desde su definición. Por eso la
+    caja del almacén vuelve a su sitio si sales y entras, igual que en los originales: es una decisión
+    de diseño que ahorra memoria <em>y</em> evita que el jugador se quede atascado para siempre.</p>
+    <p>Lo que <strong>sí</strong> debe persistir se le pide a la misión: cada objeto del mapa tiene una
+    clave estable (<code>"almacen:2"</code>) y <code>construirSala</code> se salta los que estén en
+    <code>mision.recogidos</code>.</p>
+
+    <h2>Puertas</h2>
+    <p>Una puerta es un tramo de pared por el que la física deja salir al jugador
+    (<code>chocaConPared</code> en <code>fisica.js</code>). Cuando su caja ha cruzado del todo, la sala
+    avisa; se construye la sala destino y se le coloca en la puerta <em>opuesta</em>. Esa «entrada» se
+    guarda: es donde reaparece al morir.</p>
+
+    <h2>La sala avisa, la misión decide</h2>
+    <p><code>actualizarSala()</code> no sabe nada de vidas ni de objetivos. Solo devuelve
+    <strong>eventos</strong>:</p>
+<pre><code>{ tipo: 'recogido', clave: 'puente:16' }
+{ tipo: 'muerte' }
+{ tipo: 'meta' }
+{ tipo: 'salida', lado: 'este', destino: 'cima' }</code></pre>
+    <p><code>aplicarEvento()</code> en <code>motor/mision.js</code> los traduce a reglas: restar una
+    vida, apuntar el cristal, comprobar la victoria. Las reglas del juego entero caben en ese
+    <code>switch</code>. Cambiar el objetivo (contrarreloj, llaves, varias metas) no toca el motor.</p>
+
+    <h2>Guardar es gratis</h2>
+    <p>Como la misión es un objeto plano con todo lo que importa, guardar la partida es un
+    <code>JSON.stringify</code> a <code>localStorage</code>. Los originales guardaban exactamente lo
+    mismo en unos pocos bytes: un bit por objeto recogido y un bit por sala visitada.</p>
+
+    <h2>Ejercicios</h2>
+    <ol>
+      <li>Añade una quinta sala al sur del vestíbulo con un cristal más. No hay que tocar
+      <code>mision.js</code>: el total se cuenta solo.</li>
+      <li>Crea el tipo <code>llave</code> y una puerta que solo deje pasar si
+      <code>mision.recogidos</code> contiene su clave.</li>
+      <li>Añade un evento <code>'vidaExtra'</code> para un objeto nuevo.</li>
+      <li>Dibuja un minimapa con <code>mision.visitadas</code>.</li>
+      <li>Sustituye el guardián-cubo por un sprite dibujado a mano con dos fotogramas.</li>
+    </ol>
+
+    <p class="siguiente"><a href="index.html">← Volver al índice</a></p>
+  </section>
+</main>
+<script src="motor/iso.js"></script>
+<script src="motor/sprites.js"></script>
+<script src="motor/graficos.js"></script>
+<script src="motor/orden.js"></script>
+<script src="motor/fisica.js"></script>
+<script src="motor/mundo.js"></script>
+<script src="motor/mision.js"></script>
+<script src="leccion5.js"></script>
+</body>
+</html>

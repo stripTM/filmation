@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 1 · La proyección</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>1 · La proyección</h1>
+  <nav>
+    <a href="index.html">Índice</a>
+    <a class="actual" href="leccion1.html">1 Proyección</a>
+    <a href="leccion2.html">2 Sprites</a>
+    <a href="leccion3.html">3 Orden</a>
+    <a href="leccion4.html">4 Física</a>
+    <a href="leccion5.html">5 Salas y misión</a>
+  </nav>
+</header>
+<main>
+  <section class="juego">
+    <canvas id="pantalla"></canvas>
+    <div class="info" id="info"></div>
+    <p class="teclas"><kbd>←</kbd> <kbd>→</kbd> mueven en x · <kbd>↑</kbd> <kbd>↓</kbd> mueven en y · <kbd>Q</kbd> <kbd>A</kbd> suben y bajan (z)</p>
+  </section>
+
+  <section class="apuntes">
+    <h2>La idea</h2>
+    <p>Un juego Filmation <strong>no es 3D de verdad</strong>: es un mundo de cajas con coordenadas
+    <code>(x, y, z)</code> enteras y una fórmula fija que dice en qué píxel cae cada punto.
+    No hay cámara, ni perspectiva, ni rotaciones.</p>
+<pre><code>pantallaX = origenX + x - y
+pantallaY = origenY + (x + y) / 2 - z</code></pre>
+    <p>Es una proyección <em>dimétrica 2:1</em>: las líneas del suelo avanzan 2 píxeles en horizontal
+    por cada 1 en vertical. En el Z80 eso es una suma, una resta y un desplazamiento de bits, y además
+    las diagonales 2:1 salen limpias, sin dientes irregulares.</p>
+
+    <h2>Qué estás viendo</h2>
+    <ul>
+      <li>Eje <span style="color:#ff3030">x (rojo)</span>: crece hacia abajo-derecha.</li>
+      <li>Eje <span style="color:#30e030">y (verde)</span>: crece hacia abajo-izquierda.</li>
+      <li>Eje <span style="color:#6060ff">z (azul)</span>: crece hacia arriba, píxel a píxel.</li>
+      <li>La caja blanca es <code>{x, y, z, w, d, h}</code>: posición de su esquina trasera-baja
+      (el punto amarillo) y su tamaño en cada eje. <strong>Todo en el juego será una caja así.</strong></li>
+    </ul>
+    <p>Fíjate en dos cosas mientras la mueves: al avanzar por un solo eje, la caja baja 1 píxel cada 2
+    pasos (ese es el 2:1), y subir en z es indistinguible de retroceder en x e y a la vez.
+    La pantalla pierde información: por eso el mundo tiene que llevar su propia cuenta en 3D.</p>
+
+    <h2>Mira el código</h2>
+    <p><code>motor/iso.js</code>: <code>proyectar()</code> es toda la matemática de la lección. El resto
+    del archivo es infraestructura que usaremos siempre: la pantalla de 256×192 ampliada sin suavizar,
+    el teclado y un bucle de <strong>paso fijo</strong> a 50 tics por segundo, que permite que todo se
+    mueva en enteros («1 unidad por tic»).</p>
+
+    <h2>Ejercicios</h2>
+    <ol>
+      <li>Cambia <code>CELDAS</code> en <code>leccion1.js</code> a 8 y observa cómo
+      <code>centrarSala()</code> recoloca el origen.</li>
+      <li>Escribe la función inversa: dado un píxel y suponiendo <code>z = 0</code>, ¿qué
+      <code>(x, y)</code> del suelo es? (Pista: suma y resta las dos ecuaciones.) Úsala para mover
+      la caja con el ratón.</li>
+      <li>Prueba la fórmula «isométrica real» <code>pantallaY = (x + y) * 0.577 - z</code> y mira
+      cómo se ensucian las líneas.</li>
+    </ol>
+
+    <p class="siguiente"><a href="leccion2.html">Siguiente: sprites que encajan en la caja →</a></p>
+  </section>
+</main>
+<script src="motor/iso.js"></script>
+<script src="motor/sprites.js"></script>
+<script src="leccion1.js"></script>
+</body>
+</html>

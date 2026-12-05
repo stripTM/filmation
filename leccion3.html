@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 3 · Orden de pintado</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>3 · El orden de pintado</h1>
+  <nav>
+    <a href="index.html">Índice</a>
+    <a href="leccion1.html">1 Proyección</a>
+    <a href="leccion2.html">2 Sprites</a>
+    <a class="actual" href="leccion3.html">3 Orden</a>
+    <a href="leccion4.html">4 Física</a>
+    <a href="leccion5.html">5 Salas y misión</a>
+  </nav>
+</header>
+<main>
+  <section class="juego">
+    <canvas id="pantalla"></canvas>
+    <div class="info" id="info"></div>
+    <p class="teclas"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> mover · <kbd>Q</kbd> <kbd>A</kbd> subir y bajar (aquí vuelas) · <kbd>O</kbd> cambia el orden · <kbd>B</kbd> cajas</p>
+  </section>
+
+  <section class="apuntes">
+    <h2>La idea</h2>
+    <p>Esta es <strong>la</strong> técnica Filmation. No hay z-buffer: se pinta de atrás hacia delante
+    y lo último tapa lo anterior. Si el orden es bueno, la ilusión de sólido es perfecta. Si falla
+    una sola vez, el personaje aparece «encima» de un muro que debería taparlo.</p>
+
+    <h2>Primero, rómpelo</h2>
+    <p>Empiezas con el orden <em>ingenuo</em>: ordenar por <code>x + y + z</code>. Camina por detrás
+    del muro largo (pulsa <kbd>↑</kbd> y luego <kbd>←</kbd>): el personaje se pinta por encima del muro.
+    Vuela con <kbd>Q</kbd> y métete bajo la losa flotante: más fallos. Ahora pulsa <kbd>O</kbd>.</p>
+    <p>El ingenuo falla porque reduce cada caja a <em>un punto</em>. El muro mide 48 de largo: su
+    origen está «lejos», pero su extremo está «cerca». Ningún número único describe eso.</p>
+
+    <h2>La pregunta correcta se hace por parejas</h2>
+    <p>Dos cajas que no se atraviesan siempre están separadas por algún eje, y ese eje decide:</p>
+<pre><code>A termina en x antes de que empiece B  →  A detrás
+A termina en y antes de que empiece B  →  A detrás
+A termina en z antes de que empiece B  →  A debajo (se pinta antes)</code></pre>
+    <p>Eso es <code>estaDetras(a, b)</code>. Solo importa para parejas cuyos rectángulos de pantalla
+    se solapan; el resto puede pintarse en cualquier orden.</p>
+
+    <h2>Por qué no vale un <code>sort()</code></h2>
+    <p>«Está detrás de» no es transitivo: saber que A va antes que B y B antes que C no dice nada de
+    A y C si no se tapan, y <code>sort()</code> necesita un orden total. Lo que hace falta es un
+    <strong>orden topológico</strong>: se anota para cada cosa cuáles tiene detrás y se pinta cada una
+    justo después de todas ellas. Es <code>ordenarParaPintar()</code>, 25 líneas.</p>
+    <p>Los juegos originales hacían lo mismo con una lista enlazada que mantenían ordenada, insertando
+    cada objeto al moverse; el coste n² aquí es irrelevante con las 30–40 cosas de una sala.</p>
+
+    <h2>Lo que este método no puede resolver</h2>
+    <p>Tres cajas pueden taparse en círculo (A sobre B, B sobre C, C sobre A). No existe orden válido;
+    el código corta el ciclo y pinta como pueda. En la práctica se evita diseñando salas con piezas
+    «razonables», que es justo lo que hacían los originales. Y dos cajas que se atraviesan tampoco
+    tienen respuesta: por eso la física de la lección 4 jamás deja que ocurra.</p>
+
+    <h2>Ejercicios</h2>
+    <ol>
+      <li>Activa <kbd>B</kbd> y busca una posición donde el orden ingenuo falle con el pilar alto.</li>
+      <li>En <code>ordenarParaPintar</code>, quita el filtro <code>seSolapanEnPantalla</code>. Sigue
+      funcionando: ¿qué has perdido? (Cuenta las llamadas a <code>estaDetras</code>.)</li>
+      <li>Construye un ciclo de tres losas alargadas que se pisen en triángulo y mira qué pasa.</li>
+    </ol>
+
+    <p class="siguiente"><a href="leccion4.html">Siguiente: física con cajas →</a></p>
+  </section>
+</main>
+<script src="motor/iso.js"></script>
+<script src="motor/sprites.js"></script>
+<script src="motor/graficos.js"></script>
+<script src="motor/orden.js"></script>
+<script src="leccion3.js"></script>
+</body>
+</html>

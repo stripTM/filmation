@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 4 · Física</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>4 · Física con cajas</h1>
+  <nav>
+    <a href="index.html">Índice</a>
+    <a href="leccion1.html">1 Proyección</a>
+    <a href="leccion2.html">2 Sprites</a>
+    <a href="leccion3.html">3 Orden</a>
+    <a class="actual" href="leccion4.html">4 Física</a>
+    <a href="leccion5.html">5 Salas y misión</a>
+  </nav>
+</header>
+<main>
+  <section class="juego">
+    <canvas id="pantalla"></canvas>
+    <div class="info" id="info"></div>
+    <p class="teclas"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> andar · <kbd>Espacio</kbd> saltar · empuja la caja andando contra ella</p>
+    <p class="teclas">Reto: sube a la repisa. No llegas saltando desde el suelo.</p>
+  </section>
+
+  <section class="apuntes">
+    <h2>La idea</h2>
+    <p>Las mismas cajas que ordenan el pintado sirven para chocar. Y como el pintado <em>exige</em> que
+    nunca se atraviesen, la física se organiza alrededor de una única regla:</p>
+    <p><strong>Antes de moverte una unidad, pregunta qué hay en el sitio al que vas.</strong></p>
+    <p>Eso es <code>obstaculoEn(sala, cosa, x, y, z)</code>: devuelve lo que estorba (otra cosa, la
+    pared, el suelo) o <code>null</code>. Nunca hay que «corregir» una posición inválida, porque nunca
+    se llega a ocupar.</p>
+
+    <h2>Moverse: un eje, un paso</h2>
+    <p><code>avanzar(sala, cosa, eje, cuanto)</code> da pasos de una unidad por un solo eje y devuelve
+    aquello contra lo que chocó. Ir de unidad en unidad parece lento, pero son 1–4 comprobaciones por
+    tic y elimina de raíz el «efecto túnel» y los atascos en esquinas.</p>
+
+    <h2>Empujar es recursivo</h2>
+    <p>Si lo que estorba es <code>empujable</code>, se le pide que avance él un paso en la misma
+    dirección. Si puede, el sitio queda libre. Como es la misma función, una caja empuja a otra caja
+    gratis, y una caja contra la pared no se mueve.</p>
+
+    <h2>Caer y saltar</h2>
+    <p>Cada tic se mira qué hay una unidad por debajo: eso es el <code>apoyo</code>. Con apoyo se está
+    quieto; sin él, la velocidad vertical <code>vz</code> disminuye por la gravedad. <code>vz</code>
+    tiene decimales pero <code>z</code> es entera: la fracción pendiente se acumula en
+    <code>restoZ</code>. Saltar es simplemente <code>vz = 3.5</code> cuando hay apoyo.</p>
+    <p>El <code>apoyo</code> es además la información más útil del juego: en la lección 5, estar
+    apoyado en unos pinchos mata y estar apoyado en el pedestal gana.</p>
+
+    <h2>Diseñar con los números</h2>
+    <p>Con impulso 3.5 y gravedad 0.25 el salto sube unas 22 unidades (<code>3.5² / (2 · 0.25)</code>, menos el redondeo a enteros): se
+    sube a un bloque (16) pero no a dos (32). Toda la dificultad de los puzles sale de esa cifra: la
+    repisa tiene su cara superior a 36 y por eso hay que acercarle la caja (16 + 22 = 38, justo).</p>
+
+    <h2>Ejercicios</h2>
+    <ol>
+      <li>Cambia <code>IMPULSO_SALTO</code> a 5 en <code>motor/fisica.js</code>. ¿Qué puzles se rompen?</li>
+      <li>Súbete a la caja y fíjate: si algo la empujara, tú no irías con ella. Haz que
+      <code>avanzar()</code> arrastre también a quien tenga esa cosa como <code>apoyo</code>.</li>
+      <li>Añade una segunda caja y comprueba que se empujan en cadena. Limítalo a una sola.</li>
+      <li>Crea un ascensor: una cosa con una función que la mueva en z arriba y abajo.</li>
+    </ol>
+
+    <p class="siguiente"><a href="leccion5.html">Siguiente: salas, puertas y misión →</a></p>
+  </section>
+</main>
+<script src="motor/iso.js"></script>
+<script src="motor/sprites.js"></script>
+<script src="motor/graficos.js"></script>
+<script src="motor/orden.js"></script>
+<script src="motor/fisica.js"></script>
+<script src="leccion4.js"></script>
+</body>
+</html>

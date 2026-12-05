@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 2 · Sprites</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>2 · Sprites que encajan en la caja</h1>
+  <nav>
+    <a href="index.html">Índice</a>
+    <a href="leccion1.html">1 Proyección</a>
+    <a class="actual" href="leccion2.html">2 Sprites</a>
+    <a href="leccion3.html">3 Orden</a>
+    <a href="leccion4.html">4 Física</a>
+    <a href="leccion5.html">5 Salas y misión</a>
+  </nav>
+</header>
+<main>
+  <section class="juego">
+    <canvas id="pantalla"></canvas>
+    <div class="info" id="info"></div>
+    <p class="teclas"><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> giran y animan al personaje · <kbd>B</kbd> cajas sí/no · <kbd>C</kbd> cambia el color de la sala</p>
+    <figure>
+      <canvas id="ficha"></canvas>
+      <figcaption>1 · el dibujo (gris = negro) &nbsp; 2 · su máscara &nbsp; 3 · sin máscara sobre un fondo tramado &nbsp; 4 · con máscara</figcaption>
+    </figure>
+  </section>
+
+  <section class="apuntes">
+    <h2>La idea</h2>
+    <p>El mundo solo sabe de cajas. Un sprite es un dibujo 2D que <strong>finge</strong> ser el contenido
+    de una caja, y para que el engaño funcione hay que respetar tres reglas.</p>
+
+    <h2>1 · El tamaño lo dicta la caja</h2>
+    <p>Una caja <code>w × d × h</code> proyectada ocupa siempre</p>
+<pre><code>ancho = w + d            alto = (w + d) / 2 + h</code></pre>
+    <p>Un bloque de 16×16×16 es un hexágono de 32×32 píxeles. El personaje (10×10×16) dispone de
+    20×26. Dibuja dentro de ese hueco: lo que sobresalga se pintará, pero el motor no sabrá que existe
+    y acabará tapado o tapando lo que no debe.</p>
+
+    <h2>2 · El ancla</h2>
+    <p>Cada sprite guarda qué píxel suyo coincide con la proyección del punto <code>(x, y, z)</code> de
+    la caja (el punto amarillo). Pintar es siempre <code>proyectar(x, y, z) - ancla</code>.
+    Para una caja generada el ancla es <code>(d, h)</code>. Para un dibujo a mano se calcula una vez:
+    centrado en horizontal y con los pies en la base del hexágono.</p>
+
+    <h2>3 · Dos tonos y una máscara</h2>
+    <p>El Spectrum solo permite dos colores por cada bloque de 8×8 píxeles. La solución de Filmation
+    fue radical: <strong>toda la sala en un solo color</strong> sobre negro, y el volumen se consigue
+    con tramas de puntos. Cada píxel del sprite es <em>transparente</em>, <em>negro</em> o
+    <em>tinta</em>.</p>
+    <p>La <strong>máscara</strong> dice qué píxeles del fondo se borran antes de pintar. En la máquina
+    original era <code>pantalla = (pantalla AND máscara) OR dibujo</code>; aquí lo hace el canal alfa.
+    Lo importante es que la máscara es <em>un píxel más gorda</em> que el dibujo: ese reborde negro es
+    lo que mantiene legible una figura monocroma delante de otra (compara los paneles 3 y 4).</p>
+
+    <h2>El truco del espejo</h2>
+    <p>Reflejar la pantalla horizontalmente equivale a intercambiar los ejes x e y. Así que solo se
+    dibuja el personaje mirando al <em>este</em> (de frente) y al <em>oeste</em> (de espaldas); sur y
+    norte son sus espejos. La mitad de memoria, y hoy la mitad de trabajo.</p>
+
+    <h2>Mira el código</h2>
+    <ul>
+      <li><code>motor/graficos.js</code>: el personaje dibujado con texto (<code>#</code> tinta,
+      <code>.</code> negro, espacio transparente). Edítalo y recarga.</li>
+      <li><code>motor/sprites.js</code>: <code>conContorno()</code> fabrica la máscara,
+      <code>espejo()</code> refleja (y recalcula el ancla), y <code>cajaSprite()</code> genera bloques
+      deshaciendo la proyección píxel a píxel para saber qué cara toca.</li>
+    </ul>
+
+    <h2>Ejercicios</h2>
+    <ol>
+      <li>Cámbiale la cara al personaje en <code>CUERPO</code>. Si una fila no mide 16 caracteres, la
+      consola te lo dirá.</li>
+      <li>Crea un bloque alargado con <code>cajaSprite(32, 16, 8, {techo: 'rayas'})</code> y añádelo
+      a <code>escena</code>. ¿En qué posición de la lista tiene que ir?</li>
+      <li>Mueve el jugador a <code>x: 20, y: 60</code> sin tocar el orden de la lista. ¿Qué se rompe?
+      Ese es el problema de la lección 3.</li>
+    </ol>
+
+    <p class="siguiente"><a href="leccion3.html">Siguiente: el orden de pintado →</a></p>
+  </section>
+</main>
+<script src="motor/iso.js"></script>
+<script src="motor/sprites.js"></script>
+<script src="motor/graficos.js"></script>
+<script src="leccion2.js"></script>
+</body>
+</html>
